@@ -17,6 +17,21 @@ service cloud.firestore {
         && request.resource.data.datos.size() < 200000;
       allow delete: if request.auth != null
         && resource.data.dueno == request.auth.uid;
+      match /mensajes/{m} {
+        function encargado() {
+          return get(/databases/$(database)/documents/iglesias/$(codigo)).data.dueno == request.auth.uid;
+        }
+        allow read: if request.auth != null;
+        allow create: if request.auth != null
+          && request.resource.data.d == request.auth.uid
+          && request.resource.data.n is string && request.resource.data.n.size() <= 40
+          && request.resource.data.t is string
+          && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 1000
+          && request.resource.data.s == request.time
+          && request.resource.data.j == encargado();
+        allow delete: if request.auth != null
+          && (resource.data.d == request.auth.uid || encargado());
+      }
     }
     match /salas/{sala} {
       allow get: if request.auth != null;
