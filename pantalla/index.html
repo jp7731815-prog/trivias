@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="es-MX"><head><meta charset="utf-8">
+<title>Trivias</title>
+<meta name="claude:search" content="Trivias por equipos con preguntas bíblicas y generales, verdadero o falso, quién soy y contrarreloj, con marcador y preguntas propias.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Nunito:wght@600;800&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#3a1405;--soft:#ffe9dc;--main:#c2410c;--deep:#a8370a;--line:#f3c7ad;--acc:#2ea3a3;--mal:#b3261e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1f110a;--ink:#fff0e8;--soft:#43261a;--main:#c2410c;--deep:#ffb48f;--line:#63402f;--acc:#2ea3a3;--mal:#ff9a90}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1f110a;--ink:#fff0e8;--soft:#43261a;--main:#c2410c;--deep:#ffb48f;--line:#63402f;--acc:#2ea3a3;--mal:#ff9a90}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 17px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:110px}
+main,header>div{max-width:760px;margin:auto;padding-inline:16px}
+header{background:var(--main);color:#fff;padding-block:16px}header>div{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,.n{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.1;margin:0}h1{font-size:32px}h2{font-size:24px;margin:24px 0 12px}p{margin:8px 0}
+button,input,select,textarea{font:inherit;color:inherit;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:8px 12px}
+button{cursor:pointer;font-weight:800;touch-action:manipulation}button:disabled{opacity:.45}input,select,textarea{width:100%}label{display:block;margin-bottom:12px;font-weight:800}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.go{background:var(--main);border-color:var(--main);color:#fff;width:100%}.w{width:100%;margin-top:8px}.mini{min-height:44px;font-size:15px;padding:4px 12px}.small{font-size:15px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.box{background:var(--soft);border-radius:16px;padding:18px;margin:14px 0}.box .n{font-size:30px;color:var(--deep);overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}.row>div:first-child{flex:1 1 150px;overflow-wrap:anywhere}.row b{font-weight:800;white-space:nowrap}
+.mal{color:var(--mal);font-weight:800}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(460px,calc(100% - 24px));padding:20px;max-height:92vh;overflow:auto}dialog::backdrop{background:#000a}dialog h2{margin-top:0}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:2px solid var(--line);display:flex;justify-content:center;gap:2px;padding:6px 4px;z-index:2}nav button{flex:0 1 180px;border:0;padding:1px;font-size:15px}nav .on{background:var(--soft);color:var(--deep)}
+#toast{position:fixed;left:16px;right:16px;bottom:80px;max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:3}#toast button{color:var(--ink);flex:none}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.ops{display:grid;gap:10px;margin:14px 0}.ops button{min-height:60px;text-align:left;font-size:18px}.ops .si{background:#1c7a46;border-color:#1c7a46;color:#fff;opacity:1}.ops .no{background:#b3261e;border-color:#b3261e;color:#fff;opacity:1}
+.jg{display:grid;gap:12px}.jg button{text-align:left;padding:16px;background:var(--soft);border-color:var(--soft)}.jg strong{display:block;font:600 22px Fredoka,sans-serif;color:var(--deep)}
+.ba{height:14px;background:var(--soft);border-radius:7px;flex-basis:100%}.ba i{display:block;height:100%;background:var(--main);border-radius:7px}
+.cod{font:600 44px Fredoka,sans-serif;letter-spacing:5px;color:var(--deep);text-align:center}
+#rel{font:600 26px Fredoka,sans-serif}
+</style></head><body>
+<header><div><h1>Trivias</h1><span id="rel" aria-live="off"></span></div></header>
+<main><section id="s-jug"><div id="jug"></div></section><section id="s-lin" hidden><div id="lin"></div></section><section id="s-mar" hidden><h2>¿Quién va ganando?</h2><div id="mar"></div></section><section id="s-pre" hidden><h2>Preguntas</h2><div id="pre"></div></section></main>
+<nav><button data-t="jug">Jugar</button><button data-t="lin">En línea</button><button data-t="mar">Marcador</button><button data-t="pre">Preguntas</button></nav>
+<input type="file" id="fi" accept=".json,application/json,text/plain" hidden>
+<div id="toast" role="status" hidden><span id="tt"></span><button class="mini" id="undo">Deshacer</button></div>
+<dialog id="dg"><form id="fo"><h2 id="dt"></h2><div id="dc"></div><p id="de" class="mal" role="alert"></p><button class="go" id="dk">Guardar</button><button type="button" class="w" id="dn">Regresar</button></form></dialog>
+<script>
+{
+const K='trivias1'; // nombre con el que se guardan los datos: no lo cambies
+const INICIO={eq:[{n:'Equipo 1',p:0},{n:'Equipo 2',p:0}],mias:[],ro:5,cat:'Biblia',seg:30,vis:{},salas:[]};
+// ---- Herramientas ----
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const T=window.Telefono;let S={...INICIO},ok=true;
+try{S={...INICIO,...JSON.parse(localStorage.getItem(K)||'{}')}}catch(e){ok=false}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){ok=false}};
+let last,timer;const toast=(m,u)=>{$('tt').textContent=m;last=u;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,5000)};
+$('undo').onclick=()=>{$('toast').hidden=true;last&&last()};
+const azar=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n,uno=a=>a[azar(a.length)],revuelve=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=azar(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const habla=t=>{if(T?.hablar)return T.hablar(t);try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-MX';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+const manda=async t=>{if(T)return T.compartir(t);try{await navigator.clipboard.writeText(t);toast('Copiado.')}catch(e){toast('No se pudo copiar en este celular.')}};
+// Ventana para pedir datos. campos: [id, etiqueta, tipo, valor, opciones]
+let listo;const pide=(tit,campos,cb,bot='Guardar')=>{listo=cb;$('dt').textContent=tit;$('de').textContent='';$('dk').textContent=bot;$('dc').innerHTML=campos.map(([i,l,t,v='',o])=>t==='txt'?`<p>${l}</p>`:`<label>${l}${t==='area'?`<textarea id="f-${i}" rows="5">${esc(v)}</textarea>`:t==='sel'?`<select id="f-${i}">${o.map(([a,b])=>`<option value="${esc(a)}"${String(a)===String(v)?' selected':''}>${esc(b)}</option>`).join('')}</select>`:`<input id="f-${i}" type="${t}" value="${esc(v)}" autocomplete="off" maxlength="200"${o?` list="l-${i}"`:''}>${o?`<datalist id="l-${i}">${o.map(x=>`<option>${esc(x)}`).join('')}</datalist>`:''}`}</label>`).join('');if(!$('dg').open)$('dg').showModal()};
+const val=i=>$('f-'+i).value.trim();
+$('fo').onsubmit=e=>{e.preventDefault();const m=listo();if(m)$('de').textContent=m;else $('dg').close()};$('dn').onclick=()=>$('dg').close();
+let tab;const ir=t=>{tab=t;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='s-'+t);document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));draw();scrollTo(0,0)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ir(b.dataset.t));
+
+$('fo').onsubmit=async e=>{e.preventDefault();if($('dk').disabled)return;$('de').textContent='';$('dk').disabled=true;let m;try{m=await listo()}catch(x){m=falla(x)}finally{$('dk').disabled=false}if(m)$('de').textContent=m;else $('dg').close()};
+// ---- Preguntas: [categoría, pregunta, respuesta correcta, otras tres] ----
+const Q=`Biblia|¿Quién construyó el arca?|Noé|Moisés|Abraham|David
+Biblia|¿Cuántos días y noches llovió en el diluvio?|40|7|12|100
+Biblia|¿Quién venció a Goliat?|David|Saúl|Sansón|Josué
+Biblia|¿Qué mar se abrió cuando Moisés guiaba al pueblo?|El mar Rojo|El mar Muerto|El mar de Galilea|El mar Mediterráneo
+Biblia|¿A quién se lo tragó un gran pez?|Jonás|Elías|Pedro|Daniel
+Biblia|¿A quién echaron al foso de los leones?|Daniel|José|Jeremías|Esteban
+Biblia|¿Cuál es el primer libro de la Biblia?|Génesis|Éxodo|Salmos|Mateo
+Biblia|¿Cuál es el último libro de la Biblia?|Apocalipsis|Judas|Malaquías|Hechos
+Biblia|¿Dónde nació Jesús?|Belén|Nazaret|Jerusalén|Capernaum
+Biblia|¿Quién bautizó a Jesús?|Juan el Bautista|Pedro|Andrés|Felipe
+Biblia|¿En qué río bautizaron a Jesús?|Jordán|Nilo|Éufrates|Tigris
+Biblia|¿Cuántos apóstoles escogió Jesús?|12|7|10|70
+Biblia|¿Quién negó a Jesús tres veces?|Pedro|Tomás|Judas|Juan
+Biblia|¿Por cuántas piezas de plata entregó Judas a Jesús?|30|20|12|50
+Biblia|¿Dónde convirtió Jesús el agua en vino?|Caná|Betania|Jericó|Belén
+Biblia|¿Quién perdió su fuerza cuando le cortaron el cabello?|Sansón|Absalón|Gedeón|Saúl
+Biblia|¿Qué reina arriesgó su vida para salvar a su pueblo?|Ester|Rut|Débora|Jezabel
+Biblia|¿Qué rey le pidió sabiduría a Dios?|Salomón|David|Ezequías|Josías
+Biblia|¿Quién fue el padre de Isaac?|Abraham|Jacob|Noé|Lot
+Biblia|¿A quién vendieron sus hermanos?|José|Benjamín|Esaú|Moisés
+Biblia|¿Qué ciudad vio caer sus murallas?|Jericó|Jerusalén|Nínive|Babilonia
+Biblia|¿En qué monte recibió Moisés los mandamientos?|Sinaí|Carmelo|Los Olivos|Ararat
+Biblia|¿Quién subió al cielo en un torbellino?|Elías|Eliseo|Isaías|Samuel
+Biblia|¿Quién se subió a un árbol para ver a Jesús?|Zaqueo|Nicodemo|Bartimeo|Mateo
+Biblia|¿A quién resucitó Jesús después de cuatro días?|Lázaro|Jairo|Eutico|Esteban
+Biblia|¿En qué trabajaba Mateo antes de seguir a Jesús?|Cobraba impuestos|Era pescador|Era médico|Era carpintero
+Biblia|¿A qué ciudad iba Saulo cuando lo rodeó una luz?|Damasco|Roma|Antioquía|Corinto
+Biblia|¿Quién fue la suegra de Rut?|Noemí|Ana|Sara|Raquel
+Biblia|¿Quién fue la madre de Samuel?|Ana|Elisabet|Rebeca|Lea
+Biblia|¿Con cuántos panes y peces alimentó Jesús a cinco mil?|5 panes y 2 peces|7 panes y 3 peces|2 panes y 5 peces|12 panes y 1 pez
+Biblia|¿Quién fue la madre de Juan el Bautista?|Elisabet|María|Marta|Ana
+Biblia|¿Quién mató a Abel?|Caín|Set|Lamec|Esaú
+Biblia|¿Quién era el hermano de Moisés?|Aarón|Josué|Caleb|Leví
+Biblia|¿Quién guió al pueblo después de Moisés?|Josué|Caleb|Aarón|Samuel
+Biblia|¿Quién dirigió la reconstrucción de los muros de Jerusalén?|Nehemías|Esdras|Zorobabel|Ezequiel
+Biblia|¿Quién fue el primer rey de Israel?|Saúl|David|Salomón|Samuel
+Biblia|¿En qué isla estaba Juan cuando recibió el Apocalipsis?|Patmos|Creta|Malta|Chipre
+Biblia|¿En qué lugar oró Jesús antes de que lo arrestaran?|Getsemaní|Caná|Betel|Nazaret
+Biblia|¿Cuántos evangelios hay?|4|3|5|12
+Biblia|¿Qué hijo de Isaac vendió su primogenitura por un guisado?|Esaú|Jacob|Rubén|José
+General|¿Cuál es el planeta más grande del sistema solar?|Júpiter|Saturno|La Tierra|Neptuno
+General|¿Cuántos lados tiene un hexágono?|6|5|7|8
+General|¿En qué año empezó la Independencia de México?|1810|1821|1910|1857
+General|¿En qué año empezó la Revolución mexicana?|1910|1810|1917|1862
+General|¿Cuántas entidades federativas tiene México?|32|31|30|33
+General|¿Cuál es el océano más grande?|Pacífico|Atlántico|Índico|Ártico
+General|¿Cuánto es 7 por 8?|56|54|64|48
+General|¿Qué gas necesitamos respirar para vivir?|Oxígeno|Helio|Hidrógeno|Neón
+General|¿Qué órgano bombea la sangre?|El corazón|El pulmón|El hígado|El riñón
+General|¿Cuál es el animal terrestre más rápido?|El guepardo|El león|El caballo|La liebre
+General|¿Quién pintó la Mona Lisa?|Leonardo da Vinci|Picasso|Van Gogh|Diego Rivera
+General|¿Cuál es el país más grande del mundo?|Rusia|Canadá|China|Brasil
+General|¿Cuántos minutos tiene una hora y media?|90|60|75|120
+General|¿En qué continente está Egipto?|África|Asia|Europa|América
+General|¿Cuántas patas tiene una araña?|8|6|10|4
+General|¿Qué batalla se recuerda el 5 de mayo?|La de Puebla|La de Celaya|La de Zacatecas|La del Álamo
+José|¿Quién era el papá de José?|Jacob|Isaac|Esaú|Abraham
+José|¿Qué le regaló su papá?|Una túnica de colores|Un anillo|Una espada|Un camello
+José|¿Qué se inclinaba ante José en uno de sus sueños?|El sol, la luna y once estrellas|Siete montañas|Doce leones|Un gran río
+José|¿Por cuántas piezas de plata lo vendieron?|20|30|12|50
+José|¿Quién compró a José en Egipto?|Potifar|El faraón|Labán|El copero
+José|¿Por qué terminó en la cárcel?|Lo acusaron de algo que no hizo|Robó trigo|Quiso escapar|No pagó una deuda
+José|¿Qué significaban las siete vacas flacas?|Siete años de hambre|Siete guerras|Siete hijos|Siete ciudades
+José|¿Quién era su hermano menor, hijo de la misma mamá?|Benjamín|Rubén|Judá|Simeón
+Noé|¿Cómo se llamaban los hijos de Noé?|Sem, Cam y Jafet|Caín, Abel y Set|Rubén, Simeón y Leví|Esaú, Jacob y José
+Noé|¿Cuántos pisos tenía el arca?|3|1|2|7
+Noé|¿Qué ave soltó primero?|Un cuervo|Una paloma|Un águila|Un gorrión
+Noé|¿Qué trajo la paloma en el pico?|Una hoja de olivo|Una espiga|Una flor|Una uva
+Noé|¿Qué señal puso Dios después del diluvio?|El arcoíris|Una estrella|Una nube de fuego|Una zarza
+Noé|¿Cuántas personas se salvaron en el arca?|8|2|4|12
+Noé|¿Cuántos años tenía Noé cuando llegó el diluvio?|600|100|300|900
+Noé|¿Por qué mandó Dios el diluvio?|Por la maldad de la gente|Por una sequía|Para regar la tierra|Por una guerra entre reyes
+Abraham|¿De qué ciudad salió la familia de Abraham?|Ur|Jericó|Belén|Nínive
+Abraham|¿Cómo se llamaba su esposa?|Sara|Raquel|Rebeca|Lea
+Abraham|¿Quién era su sobrino?|Lot|Isaac|Labán|Nahor
+Abraham|¿Cómo se llamó el hijo que tuvo con Agar?|Ismael|Isaac|Esaú|Jacob
+Abraham|¿Cuántos años tenía cuando nació Isaac?|100|75|50|120
+Abraham|¿Qué sacrificó en lugar de su hijo?|Un carnero|Una paloma|Un becerro|Un camello
+Abraham|¿Cómo se llamaba antes?|Abram|Aram|Adam|Efraín
+Abraham|¿Con qué comparó Dios su descendencia?|Con las estrellas|Con los peces|Con los montes|Con los leones
+Moisés|¿Quién encontró a Moisés en el río?|La hija del faraón|Una pastora|Su abuela|La esposa de Potifar
+Moisés|¿Desde dónde le habló Dios?|Una zarza que ardía|Un pozo|Una tormenta|Un árbol de olivo
+Moisés|¿Quién habló por Moisés ante el faraón?|Aarón|Josué|Caleb|Jetro
+Moisés|¿Cuántas plagas hubo en Egipto?|10|7|12|3
+Moisés|¿Cuál fue la última plaga?|La muerte de los primogénitos|Las ranas|La oscuridad|El granizo
+Moisés|¿Qué comida les mandó Dios en el desierto?|Maná|Trigo|Higos|Lentejas
+Moisés|¿Cuántos años anduvo el pueblo en el desierto?|40|10|70|7
+Moisés|¿Cómo se llamaba su esposa?|Séfora|Miriam|Débora|Rut
+David|¿Quién era el papá de David?|Isaí|Saúl|Samuel|Booz
+David|¿Quién lo ungió como rey?|Samuel|Natán|Elías|Elí
+David|¿Quién fue su gran amigo, hijo de Saúl?|Jonatán|Absalón|Joab|Urías
+David|¿Cuántas piedras tomó del arroyo?|5|1|3|7
+David|¿Qué arma usó contra Goliat?|Una honda|Una lanza|Un arco|Un hacha
+David|¿Qué instrumento tocaba para Saúl?|El arpa|La trompeta|El tambor|La flauta
+David|¿Quién era la esposa de Urías?|Betsabé|Mical|Abigail|Tamar
+David|¿Qué hijo suyo fue rey después de él?|Salomón|Absalón|Amnón|Roboam
+Daniel|¿Qué rey llevó cautiva a la gente de Jerusalén?|Nabucodonosor|Ciro|Herodes|Faraón
+Daniel|¿Qué pidió comer Daniel en lugar de la comida del rey?|Legumbres|Carne|Pescado|Miel
+Daniel|¿Qué nombre le pusieron en Babilonia?|Beltsasar|Belsasar|Sadrac|Mesac
+Daniel|¿Cuántos amigos de Daniel echaron al horno?|3|2|4|7
+Daniel|¿Cuántas personas vio el rey dentro del horno?|4|3|1|7
+Daniel|¿Qué rey vio una mano escribiendo en la pared?|Belsasar|Darío|Asuero|Salomón
+Daniel|¿Qué rey mandó echar a Daniel al foso?|Darío|Nabucodonosor|Saúl|Acab
+Daniel|¿Cuántas veces al día oraba Daniel?|3|1|7|12
+Jonás|¿A qué ciudad mandó Dios a Jonás?|Nínive|Babilonia|Jerusalén|Roma
+Jonás|¿A dónde quiso huir?|A Tarsis|A Egipto|A Damasco|A Belén
+Jonás|¿En qué puerto tomó el barco?|Jope|Corinto|Tiro|Malta
+Jonás|¿Cuánto tiempo estuvo dentro del pez?|Tres días y tres noches|Un día|Siete días|Cuarenta días
+Jonás|¿Cómo supieron los marineros quién era el culpable?|Echaron suertes|Lo soñaron|Lo dijo el capitán|Encontraron una carta
+Jonás|¿En cuántos días anunció que sería destruida la ciudad?|40|3|7|10
+Jonás|¿Qué hizo la gente de la ciudad?|Se arrepintió|Lo apedreó|Huyó al desierto|Se burló de él
+Jonás|¿Qué le dio sombra a Jonás y luego se secó?|Una planta|Una tienda|Una nube|Una cueva
+Ester|¿Cuál era el otro nombre de Ester?|Hadasa|Vasti|Noemí|Mara
+Ester|¿Quién la crió?|Mardoqueo|Amán|Esdras|Nehemías
+Ester|¿Quién era el rey?|Asuero|Darío|Ciro|Acab
+Ester|¿Quién quería acabar con los judíos?|Amán|Potifar|Goliat|Sanbalat
+Ester|¿Quién era la reina antes de Ester?|Vasti|Jezabel|Atalía|Betsabé
+Ester|¿Cuántos días pidió ayunar?|3|7|40|1
+Ester|¿Qué fiesta recuerda esta historia?|Purim|Pascua|Pentecostés|Tabernáculos
+Ester|¿Qué le pasó a Amán?|Murió en la horca que él preparó|Huyó a Egipto|Se hizo rey|Lo mandaron al desierto
+Nacimiento de Jesús|¿Qué ángel le habló a María?|Gabriel|Miguel|Rafael|Uriel
+Nacimiento de Jesús|¿En qué ciudad vivía María?|Nazaret|Belén|Jericó|Capernaum
+Nacimiento de Jesús|¿Quién era el esposo de María?|José|Zacarías|Simeón|Pedro
+Nacimiento de Jesús|¿Qué regalos llevaron los magos?|Oro, incienso y mirra|Plata, trigo y miel|Oro, lana y aceite|Vino, pan y sal
+Nacimiento de Jesús|¿A quiénes les avisaron los ángeles esa noche?|A unos pastores|A los soldados|A los sacerdotes|A unos pescadores
+Nacimiento de Jesús|¿Qué rey quería matar al niño?|Herodes|César|Pilato|Darío
+Nacimiento de Jesús|¿A qué país huyó la familia?|Egipto|Siria|Grecia|Persia
+Nacimiento de Jesús|¿Dónde acostaron al niño?|En un pesebre|En una cuna de oro|En una barca|En el templo
+Milagros de Jesús|¿Cuál fue el primer milagro de Jesús según Juan?|Convertir agua en vino|Caminar sobre el agua|Sanar a un ciego|Multiplicar los panes
+Milagros de Jesús|¿A quién bajaron sus amigos por el techo?|A un paralítico|A un ciego|A un leproso|A un niño
+Milagros de Jesús|¿De quién era la niña de doce años que resucitó?|De Jairo|De Zaqueo|De Nicodemo|De Mateo
+Milagros de Jesús|¿Cómo se llamaba el ciego de Jericó?|Bartimeo|Lázaro|Malco|Simeón
+Milagros de Jesús|¿Cuántos leprosos sanó juntos?|10|2|7|12
+Milagros de Jesús|¿Cuántos de ellos regresaron a dar gracias?|1|3|5|Todos
+Milagros de Jesús|¿Qué calmó Jesús desde la barca?|Una tempestad|Una pelea|Un incendio|Un terremoto
+Milagros de Jesús|¿Quién caminó hacia Jesús sobre el agua?|Pedro|Juan|Andrés|Tomás
+Parábolas|¿Qué animales cuidó el hijo pródigo?|Cerdos|Ovejas|Camellos|Vacas
+Parábolas|¿Quién ayudó al hombre herido en el camino?|Un samaritano|Un sacerdote|Un levita|Un soldado
+Parábolas|¿Cuántas ovejas dejó el pastor para buscar a la perdida?|99|100|50|12
+Parábolas|¿A qué semilla se parece el reino de los cielos?|A la de mostaza|A la de trigo|A la de uva|A la de higo
+Parábolas|En la parábola del sembrador, ¿qué es la semilla?|La palabra de Dios|El dinero|La lluvia|El trabajo
+Parábolas|¿Sobre qué construyó su casa el hombre prudente?|Sobre la roca|Sobre la arena|Junto al río|En el valle
+Parábolas|¿Qué les faltó a las cinco vírgenes insensatas?|Aceite|Pan|Vestidos|Agua
+Parábolas|¿Qué hizo el siervo que recibió un solo talento?|Lo enterró|Lo gastó|Lo regaló|Lo duplicó
+Muerte y resurrección|¿En qué animal entró Jesús a Jerusalén?|Un asno|Un caballo|Un camello|Un buey
+Muerte y resurrección|¿Qué les lavó Jesús a sus discípulos?|Los pies|Las manos|La cabeza|La ropa
+Muerte y resurrección|¿Qué gobernador lo entregó para crucificarlo?|Pilato|Herodes|Félix|César
+Muerte y resurrección|¿A quién soltaron en lugar de Jesús?|Barrabás|Barnabás|Bartimeo|Malco
+Muerte y resurrección|¿Quién ayudó a cargar la cruz?|Simón de Cirene|Simón Pedro|José de Arimatea|Juan
+Muerte y resurrección|¿Quién dio el sepulcro?|José de Arimatea|Nicodemo|Zaqueo|Jairo
+Muerte y resurrección|¿Qué día resucitó Jesús?|Al tercer día|Al segundo día|Al séptimo día|Al día siguiente
+Muerte y resurrección|¿Qué discípulo quiso ver las heridas para creer?|Tomás|Pedro|Felipe|Andrés
+Pablo|¿Con qué otro nombre se le conocía?|Saulo|Silas|Simón|Esteban
+Pablo|¿De qué ciudad era?|Tarso|Roma|Éfeso|Atenas
+Pablo|¿Quién fue a orar por él cuando quedó ciego?|Ananías|Pedro|Bernabé|Felipe
+Pablo|¿Quién lo acompañó en su primer viaje?|Bernabé|Lucas|Timoteo|Apolos
+Pablo|¿Con quién cantaba en la cárcel de Filipos?|Silas|Pedro|Marcos|Tito
+Pablo|¿Qué oficio tenía?|Hacía tiendas|Era pescador|Era carpintero|Era médico
+Pablo|¿En qué isla naufragó?|Malta|Chipre|Patmos|Creta
+Pablo|¿En la muerte de quién estuvo presente antes de creer?|Esteban|Jacobo|Juan el Bautista|Judas`.split('\n').map(l=>l.split('|'));
+const VF=`Biblia|Moisés construyó el arca.|0
+Biblia|David fue pastor de ovejas.|1
+Biblia|Jesús ayunó cuarenta días en el desierto.|1
+Biblia|Pablo fue uno de los doce apóstoles que escogió Jesús antes de su muerte.|0
+Biblia|El libro de Salmos está en el Antiguo Testamento.|1
+Biblia|Pedro y Andrés eran pescadores.|1
+Biblia|Lucas era pescador.|0
+Biblia|Matusalén vivió 969 años.|1
+Biblia|Adán y Eva tuvieron un hijo llamado Set.|1
+Biblia|El arca de Noé se detuvo en los montes de Ararat.|1
+Biblia|Salomón mandó construir el templo de Jerusalén.|1
+Biblia|Tomás fue el que caminó sobre el agua hacia Jesús.|0
+Biblia|Jacob tuvo doce hijos varones.|1
+Biblia|Marta y María eran hermanas de Lázaro.|1
+Biblia|Los Hechos de los Apóstoles están antes de los evangelios.|0
+Biblia|Débora fue jueza de Israel.|1
+General|El Sol es una estrella.|1
+General|Los murciélagos son aves.|0
+General|El agua del mar es salada.|1
+General|Un triángulo puede tener dos ángulos rectos.|0
+General|México tiene frontera con Guatemala.|1
+General|Las arañas son insectos.|0
+General|Un siglo son cien años.|1
+General|La Luna es más grande que la Tierra.|0`.split('\n').map(l=>l.split('|'));
+const QS=`Biblia|Noé|Obedecí aunque nadie me creyó.|Mi familia y yo nos salvamos juntos.|Metí parejas de animales en un barco enorme.
+Biblia|Moisés|De bebé me pusieron en una canasta en el río.|Hablé con Dios frente a una zarza.|Saqué al pueblo de Egipto.
+Biblia|José|Mi papá me regaló una túnica de colores.|Interpretaba sueños.|Llegué a gobernar en Egipto.
+Biblia|Jonás|No quería ir a donde Dios me mandó.|Me echaron al mar en una tormenta.|Pasé tres días dentro de un gran pez.
+Biblia|Ester|Quedé huérfana y me crió mi primo Mardoqueo.|Me hicieron reina de Persia.|Le pedí al rey que salvara a mi pueblo.
+Biblia|Rut|Yo era de Moab.|No dejé sola a mi suegra Noemí.|Me casé con Booz.
+Biblia|Pedro|Era pescador.|Caminé un momento sobre el agua.|Negué a Jesús antes de que cantara el gallo.
+Biblia|Pablo|Al principio perseguía a los cristianos.|Quedé ciego tres días.|Escribí muchas cartas del Nuevo Testamento.
+Biblia|Zaqueo|Era rico, pero la gente no me quería.|Era de baja estatura.|Me subí a un árbol para ver a Jesús.
+Biblia|Daniel|Me llevaron joven a Babilonia.|Oraba tres veces al día.|Pasé una noche con leones y no me hicieron nada.
+Biblia|Gedeón|Me sentía el menor de mi familia.|Puse un vellón de lana para estar seguro.|Gané una batalla con solo trescientos hombres.
+Biblia|Sara|Me reí cuando oí una promesa.|Fui mamá siendo ya anciana.|Mi esposo fue Abraham.
+Biblia|Juan el Bautista|Vivía en el desierto.|Comía langostas y miel silvestre.|Bauticé a Jesús.
+Biblia|María Magdalena|Seguí a Jesús por varios pueblos.|Lloré junto a una tumba.|Vi a Jesús resucitado y fui a avisar.
+General|Benito Juárez|Nací en Guelatao, Oaxaca.|Mi lengua materna era el zapoteco.|Fui presidente de México.
+General|El corazón|Soy del tamaño de un puño.|Trabajo aunque estés dormido.|Me escuchas latir.
+General|La Luna|No tengo luz propia.|A veces me ves completa y a veces no.|Doy vueltas alrededor de la Tierra.
+General|Sor Juana Inés de la Cruz|Aprendí a leer desde muy pequeña.|Fui monja en la Nueva España.|Escribí poesía y salgo en billetes.`.split('\n').map(l=>l.split('|'));
+const GEN=['Biblia','General'],TEMAS=[...new Set(Q.map(q=>q[0]))].filter(c=>!GEN.includes(c)),es=(x,c)=>c==='*'||x[0]===c||(c==='Biblia'&&TEMAS.includes(x[0]));
+const J={t:['Trivia','Cuatro opciones. Cada acierto vale 2 puntos.'],v:['Verdadero o falso','Rápido y fácil. Cada acierto vale 1 punto.'],q:['¿Quién soy?','Salen pistas. Entre menos usen, más puntos: 3, 2 o 1.'],c:['Contrarreloj','Un minuto por equipo para contestar todas las que puedan.']};
+const banco=j=>[...({t:Q,c:Q,v:VF,q:QS}[j]),...S.mias.filter(m=>m[0]===(j==='c'?'t':j)).map(m=>m[1])].filter(x=>es(x,S.cat));
+const cats=()=>[...new Set([...GEN,...TEMAS,...S.mias.map(m=>m[1][0])])];
+let g=null,rel;const para=()=>{clearInterval(rel);$('rel').textContent=''};
+// Primero las que no han salido
+const saca=()=>{const L=banco(g.j),v=S.vis;let N=L.filter(x=>!g.us.has(x[1]));if(!N.length){g.us.clear();N=L}const m=Math.min(...N.map(x=>v[x[1]]||0));const x=uno(N.filter(x=>(v[x[1]]||0)===m));g.us.add(x[1]);v[x[1]]=(v[x[1]]||0)+1;save();return x};
+const cron=(s,f)=>{para();if(!s)return;let q=s;$('rel').textContent=q;rel=setInterval(()=>{q--;$('rel').textContent=q;if(q<=0){para();f()}},1000)};
+const inicia=j=>{if(!banco(j).length)return toast('Esa categoría no tiene preguntas para este juego.');g={j,t:0,r:1,us:new Set(),pt:S.eq.map(()=>0),f:'listo',n:j==='c'?1:S.ro};draw()};
+const pregunta=()=>{g.x=saca();g.f='pre';g.el=null;g.pi=1;if(g.j==='t'||g.j==='c')g.op=revuelve(g.x.slice(2));if(g.j==='v')g.op=['Verdadero','Falso'];if(g.j!=='c'&&g.j!=='q')cron(S.seg,()=>elige(-1));draw()};
+const correcta=()=>g.j==='v'?(g.x[2]==='1'?'Verdadero':'Falso'):g.j==='q'?g.x[1]:g.x[2];
+const suma=p=>{g.pt[g.t]+=p;S.eq[g.t].p+=p;save()};
+const elige=i=>{if(g.f!=='pre')return;g.el=i;const b=i>=0&&g.op[i]===correcta();if(b)suma(g.j==='t'?2:1);if(g.j==='c'){g.f='vio';draw();setTimeout(()=>{if(g&&g.j==='c'&&g.f==='vio')pregunta()},800);return}para();g.f='vio';draw()};
+const sigue=()=>{para();if(++g.t>=S.eq.length){g.t=0;g.r++}g.f=g.r>g.n?'fin':'listo';draw()};
+function draw(){
+ if(!g)$('jug').innerHTML=`<h2>Equipos</h2>${S.eq.map((e,i)=>`<div class="row"><div>${esc(e.n)}</div><span><button class="mini" data-a="nom" data-i="${i}">Cambiar nombre</button>${S.eq.length>1?` <button class="mini" data-a="qe" data-i="${i}">Quitar</button>`:''}</span></div>`).join('')}${S.eq.length<8?'<button class="w" data-a="me">Agregar equipo o jugador</button>':''}<h2>Partida</h2><label>Preguntas de<select id="cat">${[...cats().map(c=>[c,c]),['*','Todas']].map(c=>`<option value="${esc(c[0])}"${c[0]===S.cat?' selected':''}>${esc(c[1])}</option>`).join('')}</select></label><div class="dos" style="margin-top:0"><label>Rondas<select id="ro">${[3,5,8,10].map(n=>`<option${n===S.ro?' selected':''}>${n}</option>`).join('')}</select></label><label>Tiempo<select id="seg">${[[15,'15 segundos'],[30,'30 segundos'],[60,'1 minuto'],[0,'Sin tiempo']].map(n=>`<option value="${n[0]}"${n[0]===S.seg?' selected':''}>${n[1]}</option>`).join('')}</select></label></div><h2>Elige un juego</h2><div class="jg">${Object.entries(J).map(([j,[a,b]])=>`<button data-a="jugar" data-i="${j}"><strong>${a}</strong>${b}</button>`).join('')}</div>`;
+ else{const e=S.eq[g.t],cab=g.f==='fin'?'':`<p style="margin-top:16px">${J[g.j][0]}${g.n>1?'. Ronda '+g.r+' de '+g.n:''}</p><h2 style="margin-top:4px">Turno de ${esc(e.n)}</h2>`;let h='';
+ if(g.f==='listo')h=`<div class="box"><div class="n">¿Listos?</div><p>${J[g.j][1]}</p><button class="go" data-a="va">Empezar turno</button></div>`;
+ if(g.f==='pre'||g.f==='vio'){if(g.j==='q')h=`<div class="box"><div class="n">¿Quién soy?</div>${g.x.slice(2,2+g.pi).map(p=>`<p>${esc(p)}</p>`).join('')}</div>`+(g.f==='pre'?`<div class="dos"><button class="go" data-a="atino">Le atinaron</button><button data-a="nop">No le atinaron</button></div>${g.pi<3?'<button class="w" data-a="pista">Otra pista</button>':''}`:`<p class="n" style="font-size:26px">Era ${esc(g.x[1])}</p>`);
+  else h=`<div class="box"><div class="n" style="font-size:26px">${esc(g.x[1])}</div></div><div class="ops">${g.op.map((o,i)=>`<button data-a="el" data-i="${i}"${g.f==='vio'?' disabled':''} class="${g.f==='vio'?(o===correcta()?'si':i===g.el?'no':''):''}">${esc(o)}</button>`).join('')}</div>`+(g.f==='vio'&&g.j!=='c'?`<p>${g.el===-1?'Se acabó el tiempo.':g.op[g.el]===correcta()?'¡Correcto!':'No era esa.'}</p>`:'');
+  if(g.f==='vio'&&g.j!=='c')h+='<button class="go" data-a="sig">Siguiente equipo</button>'}
+ if(g.f==='alto')h=`<div class="box"><div class="n">¡Tiempo!</div><p>${esc(e.n)} lleva ${g.pt[g.t]} en esta partida.</p><button class="go" data-a="sig">Seguir</button></div>`;
+ if(g.f==='fin'){const m=Math.max(...g.pt),W=S.eq.filter((_,i)=>g.pt[i]===m).map(e=>e.n);h=`<div class="box" style="margin-top:20px"><span>${W.length>1?'Empate entre':'Ganó'}</span><div class="n">${esc(W.join(' y '))}</div></div>${S.eq.map((e,i)=>`<div class="row"><div>${esc(e.n)}</div><b>${g.pt[i]}</b></div>`).join('')}<button class="go" style="margin-top:14px" data-a="salir">Otro juego</button>`}
+ $('jug').innerHTML=cab+h+(g.f==='fin'?'':'<button class="w" data-a="salir">Terminar partida</button>')}
+ const M=Math.max(1,...S.eq.map(e=>e.p));$('mar').innerHTML=[...S.eq].sort((a,b)=>b.p-a.p).map((e,i)=>`<div class="row"><div>${i+1}. ${esc(e.n)}</div><b style="font-size:22px">${e.p}</b><div class="ba"><i style="width:${e.p/M*100}%"></i></div></div>`).join('')+'<p class="small">Suma los puntos de todas las partidas.</p><div class="dos"><button class="go" data-a="com">Compartir</button><button data-a="cero">Poner en ceros</button></div>';
+ linea();$('pre').innerHTML=`<p>La app trae ${Q.length+VF.length+QS.length} preguntas. Aquí agregas las tuyas.</p><button class="go" data-a="nt">Pregunta con opciones</button><button class="w" data-a="nv">Verdadero o falso</button><button class="w" data-a="nq">¿Quién soy?</button><h2>Mis preguntas</h2>${S.mias.map((m,i)=>`<div class="row"><div>${esc(m[1][1])}<br><span class="small">${esc(m[1][0])}, ${J[m[0]][0]}</span></div><button class="mini" data-a="qm" data-i="${i}">Quitar</button></div>`).join('')||'<p>Todavía no agregas ninguna.</p>'}${T?'<h2>Respaldo</h2><div class="dos"><button data-a="resp">Guardar respaldo</button><button data-a="rec">Recuperar</button></div>':''}`}
+const C=()=>['c','Categoría','text',S.cat==='*'?'Biblia':S.cat,cats()],mete=(j,F,f)=>pide('Nueva pregunta',[C(),...F],()=>{const x=f();if(!val('c')||x.some(y=>!y))return 'Llena todos los cuadros.';if(j==='t'&&new Set(x.slice(1)).size<4)return 'Las opciones deben ser diferentes.';S.mias.push([j,[val('c'),...x]]);save();draw();toast('Pregunta guardada.')});
+const A={nom:i=>pide('Nombre',[['n','¿Cómo se llama?','text',S.eq[i].n]],()=>{if(!val('n'))return 'Escribe el nombre.';S.eq[i].n=val('n');save();draw()}),me(){S.eq.push({n:'Equipo '+(S.eq.length+1),p:0});save();draw()},qe(i){const o=[...S.eq];S.eq.splice(i,1);save();draw();toast('Se quitó.',()=>{if(g)return;S.eq=o;save();draw()})},
+ jugar:inicia,va(){if(g.j==='c'){cron(60,()=>{g.f='alto';draw()})}pregunta()},el:i=>elige(+i),pista(){g.pi++;draw()},atino(){suma(4-g.pi);g.f='vio';draw()},nop(){g.f='vio';draw()},sig:sigue,salir(){para();g=null;draw();scrollTo(0,0)},
+ com:()=>manda('Marcador\n'+[...S.eq].sort((a,b)=>b.p-a.p).map((e,i)=>`${i+1}. ${e.n}: ${e.p}`).join('\n')),cero(){const o=S.eq.map(e=>({...e}));S.eq.forEach(e=>e.p=0);save();draw();toast('Marcador en ceros.',()=>{S.eq=o;save();draw()})},
+ nt:()=>mete('t',[['q','Pregunta','text'],['a','Respuesta correcta','text'],['x','Otra opción','text'],['y','Otra opción','text'],['z','Otra opción','text']],()=>['q','a','x','y','z'].map(val)),nv:()=>mete('v',[['q','Frase','text'],['a','¿Es verdadera?','sel','1',[['1','Verdadera'],['0','Falsa']]]],()=>[val('q'),$('f-a').value]),nq:()=>mete('q',[['q','¿Quién o qué es?','text'],['x','Pista difícil','text'],['y','Pista media','text'],['z','Pista fácil','text']],()=>['q','x','y','z'].map(val)),
+ qm(i){const o=[...S.mias];S.mias.splice(i,1);save();draw();toast('Se quitó.',()=>{S.mias=o;save();draw()})},resp(){T.guardar('Trivias-respaldo.json',JSON.stringify({app:K,S}))},rec(){$('fi').click()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.i)});
+$('jug').addEventListener('change',e=>{const i=e.target.id;if(i==='cat')S.cat=e.target.value;else S[i]=+e.target.value;save()});
+$('fi').onchange=async()=>{const f=$('fi').files[0];$('fi').value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!==K)throw 0;S={...INICIO,...j.S};para();g=null;save();draw();toast('Respaldo recuperado.')}catch(e){toast('Ese archivo no es un respaldo de esta app.')}};
+// ================= EN LÍNEA (Firebase): cada quien contesta en su celular =================
+// Estos datos identifican el proyecto, no son contraseñas. Lo que protege las salas son las reglas de Firestore.
+const N=window.NUBE_PRUEBA||{p:'mi-servicio-fad39',k:'AIzaSyBj88ExnzX2an8Y2OOgWfHmcDAh0189v_c'},SDK='https://www.gstatic.com/firebasejs/12.0.0/';
+const FA={'auth/email-already-in-use':'Ese usuario ya existe. Elige otro o entra con tu contraseña.','auth/invalid-credential':'El usuario o la contraseña no coinciden.','auth/user-not-found':'Ese usuario no existe.','auth/wrong-password':'La contraseña no es correcta.','auth/weak-password':'La contraseña debe tener al menos 6 letras o números.','auth/network-request-failed':'No hay internet.','auth/too-many-requests':'Demasiados intentos. Espera unos minutos.','auth/operation-not-allowed':'Falta activar Correo electrónico/contraseña en Firebase.','permission-denied':'La nube no dio permiso. Falta publicar las reglas nuevas en Firestore.','unavailable':'No hay internet.','not-found':'Esa sala ya no existe.'};
+function falla(x){return FA[x?.code]||(x?.code?'Algo falló ('+x.code+').':x?.message||'Algo falló.')}
+let F=null,yo=null,o=null,cargo=false,msgL='';
+const nube=async()=>{if(F)return F;let a,u,d;try{[a,u,d]=await Promise.all(['app','auth','firestore'].map(x=>import(SDK+'firebase-'+x+'.js')))}catch(e){throw Error('No hay internet. Inténtalo otra vez.')}
+ const ap=a.initializeApp({apiKey:N.k,projectId:N.p,authDomain:N.p+'.firebaseapp.com'}),au=u.getAuth(ap),db=d.getFirestore(ap);if(N.local){u.connectAuthEmulator(au,'http://127.0.0.1:9099',{disableWarnings:true});d.connectFirestoreEmulator(db,'127.0.0.1',8080)}await au.authStateReady();yo=au.currentUser;return F={...u,...d,au,db}};
+const correoDe=u=>u.toLowerCase()+'@'+N.p+'.firebaseapp.com',ref=(c,...m)=>F.doc(F.db,'salas',c,...m),soy=()=>o&&o.s?.host===yo?.uid;
+const cuenta=nu=>pide(nu?'Crear cuenta':'Entrar',[...(nu?[['n','Tu nombre, como lo verán los demás','text']]:[]),['u','Usuario (letras y números, sin espacios)','text'],['k','Contraseña','password'],...(nu?[['z','Apúntala: si se te olvida, no se puede recuperar. No uses la de tu correo.','txt']]:[])],async()=>{const u=val('u'),k=$('f-k').value,n=nu?val('n').slice(0,30):'';if(nu&&!n)return 'Escribe tu nombre.';if(!/^[a-z0-9]{3,20}$/i.test(u))return 'El usuario lleva de 3 a 20 letras o números, sin acentos ni espacios.';if(k.length<6)return 'La contraseña debe tener al menos 6 letras o números.';await nube();const r=await(nu?F.createUserWithEmailAndPassword:F.signInWithEmailAndPassword)(F.au,correoDe(u),k);if(nu)await F.updateProfile(r.user,{displayName:n});yo=r.user;draw()},nu?'Crear cuenta':'Entrar');
+const sale=()=>{if(o){o.un.forEach(f=>f());clearInterval(o.re)}o=null;$('rel').textContent=''};
+const CL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',nuevoCod=()=>Array.from({length:6},()=>CL[azar(CL.length)]).join('');
+const ronda=()=>[['c','¿De qué tema?','sel',o?.s?.tema||'Biblia',cats().filter(c=>banco2(c).length).map(c=>[c,c==='Biblia'?'Biblia en general':c])],['q','¿Cuántas preguntas?','sel',8,[5,8,10,15,20].map(n=>[n,n])],['s','Tiempo para contestar','sel',20,[[10,'10 segundos'],[20,'20 segundos'],[30,'30 segundos'],[60,'1 minuto']]]];
+const banco2=c=>[...Q,...S.mias.filter(m=>m[0]==='t').map(m=>m[1])].filter(x=>es(x,c));
+const arma=()=>{const c=$('f-c').value,L=revuelve(banco2(c)).slice(0,+$('f-q').value).map(x=>{const op=revuelve(x.slice(2,6));return[x[1],op,op.indexOf(x[2])]});return{tema:c,qs:JSON.stringify(L),seg:+$('f-s').value,est:'espera',i:0}};
+const crear=()=>pide('Crear sala',[['n','Nombre de la sala','text',S.nsala||''],...ronda()],async()=>{const n=val('n').slice(0,40);if(!n)return 'Ponle un nombre, por ejemplo Jóvenes.';await nube();const c=nuevoCod();await F.setDoc(ref(c),{host:yo.uid,nom:n,ron:1,...arma()});S.nsala=n;save();await entrar(c)},'Crear');
+const otraR=()=>pide('Otra ronda',ronda(),async()=>{await F.updateDoc(ref(o.c),{...arma(),ron:o.s.ron+1})},'Preparar');
+const entrar=async c=>{await nube();const s=await F.getDoc(ref(c));if(!s.exists())throw Error('No encontramos esa sala. Revisa el código.');const j=ref(c,'jugadores',yo.uid);if(!(await F.getDoc(j)).exists())await F.setDoc(j,{n:yo.displayName||'Jugador',p:0,a:0,t:0,ro:0,i:-1,el:-1,m:''});
+ sale();o={c,s:s.data(),J:[],un:[],k:'',re:0,q:0};S.salas=[[c,o.s.nom],...S.salas.filter(x=>x[0]!==c)].slice(0,8);save();const mal=e=>{msgL=falla(e);sale();draw()};
+ o.un.push(F.onSnapshot(ref(c),d=>{if(!o)return;if(!d.exists()){msgL='El anfitrión cerró la sala.';S.salas=S.salas.filter(x=>x[0]!==c);save();sale();return draw()}o.s=d.data();o.Q=JSON.parse(o.s.qs);const k=[o.s.ron,o.s.est,o.s.i].join();if(k!==o.k){o.k=k;arranca()}linea()},mal),F.onSnapshot(F.collection(F.db,'salas',c,'jugadores'),d=>{if(!o)return;o.J=d.docs.map(x=>({u:x.id,...x.data()}));revisa();linea()},mal));ir('lin')};
+const mi=()=>o.J.find(j=>j.u===yo.uid),contesto=j=>j&&j.ro===o.s.ron&&j.i===o.s.i;
+const arranca=()=>{clearInterval(o.re);$('rel').textContent='';if(o.s.est!=='preg')return;const f=Date.now()+o.s.seg*1000,t=()=>{if(!o)return;o.q=Math.max(0,f-Date.now());$('rel').textContent=Math.ceil(o.q/1000);if(!o.q){clearInterval(o.re);if(!contesto(mi()))responde(-1);if(soy()){const c=o.k;setTimeout(()=>o&&o.k===c&&F.updateDoc(ref(o.c),{est:'resp'}).catch(()=>{}),1200)}}};t();o.re=setInterval(t,250)};
+// El anfitrión enseña la respuesta cuando ya contestaron los que están jugando esta ronda
+const revisa=()=>{if(!soy()||o.s.est!=='preg'||!o.J.length)return;const A=o.J.filter(j=>o.s.i===0||j.ro===o.s.ron);if(A.length&&A.every(contesto)&&(o.J.length===1||A.length>1||o.s.i>0)){const c=o.k;setTimeout(()=>o&&o.k===c&&F.updateDoc(ref(o.c),{est:'resp'}).catch(()=>{}),400)}};
+const responde=async i=>{const j=mi();if(!j||contesto(j)||o.s.est!=='preg'||o.env===o.k)return;o.env=o.k;const b=i===o.Q[o.s.i][2],m=(j.ro===o.s.ron?j.m:'').padEnd(o.s.i,'-')+(i<0?'-':b?'1':'0');try{await F.updateDoc(ref(o.c,'jugadores',yo.uid),{ro:o.s.ron,i:o.s.i,el:i,m,t:j.t+1,a:j.a+(b?1:0),p:j.p+(b?100+Math.round(50*o.q/(o.s.seg*1000)):0)})}catch(e){if(o)o.env='';toast(falla(e))}linea()};
+const tabla=()=>[...o.J].sort((a,b)=>b.p-a.p||a.n.localeCompare(b.n)).map((j,i)=>`<div class="row"><div>${i+1}. ${esc(j.n)}${j.u===yo.uid?' (tú)':''}<br><span class="small">Aciertos: ${j.a} de ${j.t}</span></div><b style="font-size:21px">${j.p}</b></div>`).join('');
+function linea(){const L=$('lin');if(tab!=='lin'&&!o)return;
+ if(!cargo&&!F){cargo=true;L.innerHTML='<p>Conectando…</p>';nube().catch(e=>msgL=falla(e)).finally(()=>{linea()});return}
+ const av=msgL?`<p class="mal" role="alert">${esc(msgL)}</p>`:'';
+ if(!F){L.innerHTML=av+'<button class="go" data-a="reint">Intentar otra vez</button>';return}
+ if(!yo){L.innerHTML=av+'<div class="box"><div class="n">Juega con tus amigos</div><p>Cada quien contesta en su celular y todos ven quién va ganando.</p><button class="go" data-a="reg">Crear cuenta</button><button class="w" data-a="ent">Ya tengo cuenta</button></div>';return}
+ if(!o){L.innerHTML=av+`<h2>Hola, ${esc(yo.displayName||'jugador')}</h2><button class="go" data-a="crear">Crear sala</button><button class="w" data-a="unir">Entrar con código</button><h2>Mis salas</h2>${S.salas.map(x=>`<div class="row"><div>${esc(x[1])}<br><span class="small">${esc(x[0])}</span></div><button class="mini" data-a="abrir" data-i="${esc(x[0])}">Abrir</button></div>`).join('')||'<p>Aquí salen las salas donde has jugado.</p>'}<button class="w" style="margin-top:22px" data-a="fuera">Cerrar sesión</button>`;return}
+ const s=o.s,h=soy(),q=o.Q?.[s.i],j=mi(),c=contesto(j);let x='';if(!q)return;
+ if(s.est==='espera')x=`<div class="box"><p style="text-align:center">Código para entrar</p><div class="cod">${o.c}</div><button class="w" data-a="invita">Invitar por WhatsApp</button></div><p>Tema: <strong>${esc(s.tema)}</strong>. ${o.Q.length} preguntas.</p>${h?`<button class="go" data-a="empieza">Empezar</button><button class="w" data-a="otraR">Cambiar tema</button>`:'<p>Espera a que el anfitrión empiece.</p>'}<h2>Jugadores: ${o.J.length}</h2>${tabla()}`;
+ if(s.est==='preg'||s.est==='resp'){const v=s.est==='resp',el=c?j.el:-1;x=`<p>Pregunta ${s.i+1} de ${o.Q.length}</p><div class="box"><div class="n" style="font-size:26px">${esc(q[0])}</div></div><div class="ops">${q[1].map((t,i)=>`<button data-a="resp2" data-i="${i}"${v||c||o.env===o.k?' disabled':''} class="${v?(i===q[2]?'si':i===el?'no':''):''}"${!v&&i===el?' style="border-color:var(--main);opacity:1"':''}>${esc(t)}</button>`).join('')}</div>`+(v?`<p><strong>${el<0?'No contestaste a tiempo.':el===q[2]?'¡Correcto!':'No era esa.'}</strong></p>${h?`<button class="go" data-a="sigL">${s.i+1<o.Q.length?'Siguiente pregunta':'Ver resultados'}</button>`:'<p>Espera la siguiente.</p>'}<h2>Van así</h2>${tabla()}`:`<p>${c?'Ya contestaste. ':''}Han contestado ${o.J.filter(contesto).length} de ${o.J.length}.</p>`)}
+ if(s.est==='fin'){const G=o.J.filter(j=>j.ro===s.ron),T0=o.Q.map((q,i)=>[q,G.filter(j=>j.m[i]==='1').length]),m=j?.ro===s.ron?[...j.m].filter(x=>x==='1').length:0;x=`<div class="box"><span>Terminó: ${esc(s.tema)}</span><div class="n">Tuviste ${m} de ${o.Q.length}</div></div>${h?'<button class="go" data-a="otraR">Otra ronda</button>':'<p>El anfitrión puede empezar otra ronda.</p>'}<h2>¿Quién va ganando?</h2>${tabla()}<h2>¿Qué se entendió?</h2>${T0.sort((a,b)=>a[1]-b[1]).map(([q,n])=>`<div class="row"><div>${esc(q[0])}<br><span class="small">Respuesta: ${esc(q[1][q[2]])}</span></div><b class="${n*2<G.length?'mal':''}">${n} de ${G.length}</b></div>`).join('')}<p class="small">Arriba salen las que más fallaron, para repasarlas.</p>`}
+ L.innerHTML=`<h2>${esc(s.nom)}</h2>`+x+`<button class="w" style="margin-top:20px" data-a="salirL">Salir de la sala</button>${h&&s.est!=='preg'?'<button class="w" data-a="cierra">Cerrar la sala para todos</button>':''}`}
+const poner=d=>F.updateDoc(ref(o.c),d).catch(e=>toast(falla(e)));
+Object.assign(A,{reg:()=>{msgL='';cuenta(1)},ent:()=>{msgL='';cuenta(0)},reint(){msgL='';cargo=false;linea()},crear,otraR,unir:()=>pide('Entrar con código',[['c','Código de la sala','text']],async()=>{const c=val('c').toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==6)return 'El código lleva 6 letras o números.';msgL='';await entrar(c)},'Entrar'),abrir:c=>{msgL='';entrar(c).catch(e=>toast(falla(e)))},
+ fuera:async()=>{await F.signOut(F.au);yo=null;S.salas=[];save();draw()},invita:()=>manda(`Te invito a jugar trivia: ${o.s.nom}\n\n1. Instala Trivias (Android): https://github.com/jp7731815-prog/trivias/releases/latest/download/Trivias.apk\n2. Toca En línea y crea tu cuenta.\n3. Entra con el código: ${o.c}`),empieza:()=>poner({est:'preg',i:0}),resp2:i=>responde(+i),sigL:()=>poner(o.s.i+1<o.Q.length?{est:'preg',i:o.s.i+1}:{est:'fin'}),salirL(){sale();linea()},
+ cierra:()=>pide('¿Cerrar la sala?',[['z','Se borran los puntos de todos.','txt']],async()=>{const c=o.c;await Promise.all(o.J.map(j=>F.deleteDoc(ref(c,'jugadores',j.u))));await F.deleteDoc(ref(c))},'Sí, cerrar')});
+ir('jug');
+document.documentElement.dataset.listo='1'; // la revisión de GitHub busca esto: no lo borres
+}
+</script></body></html>

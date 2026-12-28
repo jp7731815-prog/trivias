@@ -1,0 +1,105 @@
+// Es el mismo texto para Mi Servicio, Trivias y Mi Familia, porque usan el mismo Firebase. Se pega completo en Firestore > Reglas.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /iglesias/{codigo} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && codigo.size() >= 10
+        && request.resource.data.dueno == request.auth.uid
+        && request.resource.data.datos is string
+        && request.resource.data.datos.size() < 200000;
+      allow update: if request.auth != null
+        && resource.data.dueno == request.auth.uid
+        && request.resource.data.dueno == resource.data.dueno
+        && request.resource.data.datos is string
+        && request.resource.data.datos.size() < 200000;
+      allow delete: if request.auth != null
+        && resource.data.dueno == request.auth.uid;
+    }
+    match /salas/{sala} {
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null
+        && sala.size() == 6
+        && request.resource.data.host == request.auth.uid;
+      allow update: if request.auth != null
+        && resource.data.host == request.auth.uid
+        && request.resource.data.host == resource.data.host;
+      allow delete: if request.auth != null
+        && resource.data.host == request.auth.uid;
+      match /jugadores/{jugador} {
+        allow read: if request.auth != null;
+        allow create, update: if request.auth != null
+          && request.auth.uid == jugador
+          && request.resource.data.n is string
+          && request.resource.data.n.size() <= 30
+          && request.resource.data.p is number;
+        allow delete: if request.auth != null
+          && (request.auth.uid == jugador
+          || get(/databases/$(database)/documents/salas/$(sala)).data.host == request.auth.uid);
+      }
+    }
+    match /usuarios/{u} {
+      allow get, create, update, delete: if request.auth != null && request.auth.uid == u;
+    }
+    match /familias/{f} {
+      function dueno() {
+        return request.auth != null
+          && get(/databases/$(database)/documents/familias/$(f)).data.dueno == request.auth.uid;
+      }
+      function miembro() {
+        return request.auth != null
+          && get(/databases/$(database)/documents/familias/$(f)/miembros/$(request.auth.uid)).data.ok == true;
+      }
+      allow get: if request.auth != null;
+      allow list: if false;
+      allow create: if request.auth != null && f.size() >= 10
+        && request.resource.data.dueno == request.auth.uid;
+      allow update, delete: if request.auth != null
+        && resource.data.dueno == request.auth.uid;
+      match /miembros/{u} {
+        allow get: if request.auth != null && (request.auth.uid == u || miembro());
+        allow list: if miembro();
+        allow create: if request.auth != null && request.auth.uid == u
+          && request.resource.data.n is string && request.resource.data.n.size() <= 30
+          && request.auth.token.email.split('@')[0] == 't' + request.resource.data.t
+          && (request.resource.data.ok == false || dueno());
+        allow update: if dueno() || (request.auth != null && request.auth.uid == u
+          && request.resource.data.n is string && request.resource.data.n.size() <= 30
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n']));
+        allow delete: if (request.auth != null && request.auth.uid == u) || dueno();
+      }
+      match /chats/{c} {
+        function mio() {
+          return c == 'grupo' || request.auth.uid in c.split('_');
+        }
+        allow get: if miembro() && mio();
+        allow list: if miembro() && request.auth.uid in resource.data.m;
+        allow create, update: if miembro() && mio()
+          && request.resource.data.m == (c == 'grupo' ? ['todos'] : c.split('_'));
+        match /mensajes/{x} {
+          allow read: if miembro() && mio();
+          allow create: if miembro() && mio()
+            && request.resource.data.d == request.auth.uid
+            && request.resource.data.t.size() <= 4000
+            && request.resource.data.f.size() <= 400000;
+          allow update: if miembro() && mio()
+            && resource.data.d == request.auth.uid
+            && request.resource.data.t == '' && request.resource.data.f == ''
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['t', 'f', 'b']);
+        }
+      }
+      match /estados/{e} {
+        allow read: if miembro();
+        allow create: if miembro() && request.resource.data.d == request.auth.uid
+          && request.resource.data.t.size() <= 500
+          && request.resource.data.f.size() <= 400000;
+        allow update: if miembro()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['v']);
+        allow delete: if miembro() && resource.data.d == request.auth.uid;
+      }
+    }
+  }
+}
